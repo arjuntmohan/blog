@@ -1,0 +1,220 @@
+---
+title: "Nvidia Had a Bus Factor of One"
+description: "Jensen Huang resigned this morning after 33 years. I went through fifteen years of Nvidia's shareholder filings to see how the company planned for that day. One word tells most of the story."
+pubDate: 2026-11-12
+tags: ["tech", "ai", "leadership"]
+draft: false
+---
+
+import Callout from '../../components/post/Callout.astro';
+
+This morning Nvidia told the SEC that Jensen Huang has resigned as president, chief executive, and board member,
+effective immediately. Colette Kress, the CFO since 2013, is now interim CEO while keeping her finance job. Harvey
+Jones, a director since 1993, became the first board chair the company has ever had. The board says it is starting a
+search and will look at both internal and external candidates.[^8k]
+
+Huang co-founded Nvidia in 1993 and was the only CEO it ever had.
+
+I am not going to write about why he left. Nvidia's announcement gives no reason. The reporting from the New York
+Times, Reuters, and the Associated Press ties his exit to his personal conduct and to a national security
+investigation, several of the details are still unverified or disputed, and the inquiries are ongoing.[^reuters] I
+have nothing to add to that, and it will keep changing for weeks.
+
+What I can add is the question I kept coming back to as an MIS student. This is a company worth close to four trillion
+dollars that sells the hardware the entire AI buildout runs on. How did it get to this morning without an answer
+already written down?
+
+<Callout label="Key takeaways">
+- Nvidia's proxy statement, the annual document that explains to shareholders how the company is governed, does not
+  contain the word "succession." I checked the last fifteen. The word appears once, in 2021, and not about the CEO.
+- Nine other large tech and chip companies use it between 7 and 28 times in their latest proxy statements. That
+  includes founder-controlled Meta and Tesla.
+- Huang did solve half of the problem. He spread knowledge across roughly sixty people. What he never spread was
+  the authority to decide, and that is the half a succession plan exists for.
+</Callout>
+
+## The engineering version of this problem
+
+Software teams have a blunt name for this: the bus factor. It is the smallest number of people who would have to
+disappear before a project stalls. A bus factor of one means a single person holds something nobody else can replace.
+
+It is more common than anyone likes to admit. When researchers estimated it for 133 popular open source projects on
+GitHub, 65% had a bus factor of two or less.[^avelino] Every engineer learns the fix early. You document, you
+cross-train, you make sure a second person has actually done the task and not just watched it.
+
+We are trained to spot this in code. We are much worse at spotting it in an org chart, especially when the single
+point of failure is the most successful person in the building.
+
+## What Nvidia looked like on paper
+
+Start with the scale. Nvidia's last annual report lists about 42,000 employees and $215.9 billion in revenue for the
+fiscal year.[^10k]
+
+Now the structure on top of that:
+
+- **Around sixty direct reports to the CEO.** Huang described this himself on Lex Fridman's podcast in March, and
+  said he holds no one-on-one meetings with them because at that number it is not possible.[^lex]
+- **No obvious number two.** The annual report names five executive officers. After Huang, that leaves the CFO, the
+  heads of sales and operations, and the general counsel. Two of those four were 71 when it was filed.[^10k]
+- **No board chair.** The proxy statement explains that the board uses a lead independent director in place of a
+  chairperson, so that each director has an equal voice.[^proxy] The first chair in company history was appointed
+  yesterday, and disclosed in the same filing as the CEO's resignation.
+- **A very long-serving board.** By my count from the proxy, the nine independent directors on this year's ballot
+  have served an average of about 16 years, and three of them first joined in 1993.
+
+And then there is what Huang said about it directly, in that same March interview:
+
+> "I'm famous in saying that I don't believe in succession planning."
+
+In fairness, his reasoning is more interesting than the quote. His argument was that worrying about succession is
+wasted energy, and the useful thing is to pass on knowledge constantly, in every meeting, so the people around you
+keep getting more capable.[^lex] Hold that thought. I think he was half right.
+
+## The experiment: counting one word
+
+Semafor pointed out on Monday that the word "succession" does not appear in Nvidia's most recent annual filing to
+shareholders, compared with 25 times for Microsoft and 16 for Alphabet.[^semafor] I wanted to check that myself and
+see how far it went.
+
+So I pulled the most recent proxy statement (form DEF 14A) for ten large tech and semiconductor companies from the
+SEC's EDGAR database, stripped out the markup, and counted every case-insensitive occurrence of the word.
+
+| Company | Proxy filed | Mentions of "succession" |
+| --- | --- | --- |
+| [Broadcom](https://www.sec.gov/Archives/edgar/data/1730168/000119312526085691/d49254ddef14a.htm) | Mar 2026 | 28 |
+| [Microsoft](https://www.sec.gov/Archives/edgar/data/789019/000119312526427849/d61756ddef14a.htm) | Oct 2026 | 25 |
+| [Tesla](https://www.sec.gov/Archives/edgar/data/1318605/000110465926116700/tm267596-1_def14a.htm) | Oct 2026 | 18 |
+| [Alphabet](https://www.sec.gov/Archives/edgar/data/1652044/000130817926000342/goog-20260424.htm) | Apr 2026 | 16 |
+| [Intel](https://www.sec.gov/Archives/edgar/data/50863/000005086326000061/proxy2026.htm) | Mar 2026 | 13 |
+| [Apple](https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/aapl014016-def14a.htm) | Jan 2026 | 11 |
+| [AMD](https://www.sec.gov/Archives/edgar/data/2488/000119312526129057/d85856ddef14a.htm) | Mar 2026 | 11 |
+| [Amazon](https://www.sec.gov/Archives/edgar/data/1018724/000110465926041026/tm261382-1_def14a.htm) | Apr 2026 | 7 |
+| [Meta](https://www.sec.gov/Archives/edgar/data/1326801/000162828026025532/meta-20260416.htm) | Apr 2026 | 7 |
+| [Nvidia](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000036/nvda-20260512.htm) | May 2026 | **0** |
+
+My numbers for Microsoft and Alphabet match Semafor's, which gave me some confidence in the method.
+
+Then I ran the same count on every Nvidia proxy statement going back to 2012. Fifteen filings. The word appears
+exactly once, in 2021, in a sentence listing the kinds of experience the board looks for in directors. It has never
+appeared in connection with the CEO.
+
+The closest Nvidia comes is a single sentence in the risk section of its annual report, which says the company is
+highly dependent on its longstanding executive team and that failing at succession planning and knowledge transfer
+could hurt its strategy and execution.[^10k] The risk was disclosed. A response to it was not.
+
+### What this does and does not prove
+
+I want to be careful here, because a word count is a crude instrument.
+
+- **It does not prove there was no plan.** Boards can and do keep emergency succession plans private. What the
+  count shows is that Nvidia never told its shareholders it had one, in a document where its peers routinely do.
+- **Some of the other companies' mentions are boilerplate.** A line in a committee charter assigning succession
+  review to the board is cheap to write. But boilerplate is still a commitment someone can be held to.
+- **Proxy statements include charts and graphics** that a text count will miss.
+- **The outcome fits the count.** A company with a ready plan names a successor. Nvidia named an interim and opened
+  a search.
+
+## Half right: knowledge is not authority
+
+Here is where I think Huang's philosophy deserves more credit than it is getting today.
+
+His answer to the bus factor was radical knowledge sharing. No private one-on-ones, problems reasoned through in
+front of the whole staff, information pushed out the moment he had it. That is a real mitigation. It is probably why
+one portfolio manager told Reuters the risk is not the technology roadmap, which is visible for years, but the
+coordination Huang personally provided.[^reuters] It may also be why the stock, after falling 14% at the open, was
+down only about 4% by midday.[^ap] The market seems to believe the machine keeps running.
+
+But the bus factor has two halves. One is knowledge: does anyone else know how this works? The other is authority:
+does anyone else have the standing to make the call when sixty informed people disagree?
+
+Nvidia's structure maximized the first and left the second at exactly one. Sixty people sat in the room where every
+decision was reasoned through. None of them had ever been the one who breaks the tie. A professor who studies CEO
+succession made the same point to Semafor before the resignation: with that many contenders and no designated heir,
+promoting any one insider leaves dozens of others convinced it should have been them.[^semafor]
+
+A succession plan is not really a knowledge transfer document. It is a pre-commitment about who decides.
+
+## What the research says about the interim path
+
+The interim route is the expensive one, and that is not just intuition.
+
+- A study in the Strategic Management Journal found that interim CEO successions are associated with lower firm
+  performance while the interim serves. The effect was moderated when the interim CEO also held the chair.[^ballinger]
+  At Nvidia those are two different people.
+- Stanford researchers studying CEO turnover reached a similar conclusion, and added that the longer a permanent
+  appointment takes, the worse operating results tend to be. They also cite a survey in which only about half of
+  directors felt ready to name a successor if they had to, and 39% said they had no internal candidates at
+  all.[^larcker]
+
+There is also a close precedent in the same industry. In June 2018, Intel's CEO resigned over a past relationship
+with an employee that violated company policy. The board made the CFO interim chief executive and opened a search.
+That search took seven months and ended with the interim getting the job.[^intel]
+
+Compare that with the other big handoff this year. In April, Apple announced that Tim Cook would become executive
+chair and John Ternus would take over as CEO on September 1.[^apple] That is 134 days of notice with a named
+successor. Nvidia's shareholders got zero days and an open search.
+
+Same year, two of the most valuable companies on earth, opposite ends of the preparedness scale.
+
+## The counterargument
+
+I do not want to pretend this was obvious, because for 33 years the bet paid off better than almost any bet in
+corporate history. The flat structure is a big part of why Nvidia moved faster than companies ten times its age.
+It is also fair to ask how a board is supposed to tell a founder with that record that his org chart is wrong.
+
+And a plan on paper guarantees nothing. Plenty of companies with thick succession sections have botched the
+handoff anyway.
+
+But "it worked until it didn't" is the definition of an unmanaged single point of failure. Bloomberg ran a story in
+January under the headline "Nvidia Lacks Clear Successor for Superstar CEO Who Built Company."[^bloomberg] The risk
+was visible. The reason nobody priced it in is that nobody could imagine the trigger.
+
+## What I am taking from this
+
+Student government has the opposite problem. Everyone in the room has an expiration date. Officers turn over every
+year, so the organization is forced to practice handing off power whether it wants to or not. This is my first year
+as Chief of Staff, and my own handoff was simple. The role is a lot smaller than running a chip company, so the
+transition came down to two things. I got to talk to my predecessor, and I had an advisor who has been guiding
+people in this exact position for years.
+
+Neither of those is a document. One is the last person who did the job. The other is someone whose memory of the
+role outlasts any single person holding it. Between them, I never had to guess what the job was.
+
+That contrast is the lesson for me. Organizations that hand off regularly get good at it. Nvidia went 33 years
+without a single repetition, and had to do its first one overnight.
+
+Three questions I am going to start asking about any team or system I work on:
+
+1. **If the key person is gone tomorrow, who decides?** Not who knows the most. Who decides, and is it written down?
+2. **Has that person ever actually done it?** A backup who has only watched is not a backup.
+3. **Are we sharing knowledge, authority, or both?** They feel like the same thing. This week showed they are not.
+
+## What to watch next
+
+- **November 17.** Nvidia reports quarterly earnings as scheduled.[^8k] It will be Kress's first call as interim CEO.
+- **How long the search takes.** Intel's took seven months. The research says every extra month costs something.
+- **Inside or outside.** An internal pick tests whether sixty direct reports can accept one of their own. An
+  external pick tests whether anyone from outside can run a company built around one person's habits.
+
+<Callout label="Discussion" tone="green">
+Think about the team, club, or project you rely on most. **If the one person it depends on was gone tomorrow, who
+makes the decisions, and have they ever practiced?** I would like to hear how other organizations handle this,
+especially ones that are forced to turn over every year. Leave a comment below.
+</Callout>
+
+*Written on Thursday, November 12, 2026, while markets were still open. This story is moving quickly and the facts
+above are current as of that time.*
+
+[^8k]: NVIDIA Corporation, [Form 8-K](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm), filed 12 November 2026, and the attached press release, [NVIDIA Announces CEO Transition](https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000082/nvidiaannouncesceotransiti.htm). The filing states the board accepted the resignation on 11 November.
+[^reuters]: Reuters, [Jensen Huang resigns as Nvidia CEO, threatening AI boom](https://www.theglobeandmail.com/business/article-nvidia-ceo-jensen-huang-to-step-down/), 12 November 2026, as carried by The Globe and Mail. See also Reuters' [explainer on the legal questions](https://www.theglobeandmail.com/world/article-nvidia-jensen-huang-affairs-board-liabilities/), which notes which claims it could not independently verify.
+[^ap]: Associated Press, [Nvidia CEO Jensen Huang steps down](https://apnews.com/article/nvidia-megaspeed-china-singapore-huang-5403f152a601cf82ce939f1d24fffa0f), 12 November 2026. Share price figures are intraday and will have changed.
+[^avelino]: Avelino, Passos, Hora and Valente, [A Novel Approach for Estimating Truck Factors](https://arxiv.org/abs/1604.06766), IEEE 24th International Conference on Program Comprehension, 2016. "Truck factor" and "bus factor" are the same idea.
+[^10k]: NVIDIA Corporation, [Annual Report on Form 10-K](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm) for the fiscal year ended 25 January 2026, filed 25 February 2026. Employee count, revenue, executive officer list, and the risk factor on executives and key employees.
+[^lex]: [Jensen Huang on the Lex Fridman Podcast, episode 494](https://lexfridman.com/jensen-huang-transcript), March 2026, official transcript. Direct reports at about 5 minutes in, succession planning at about 2 hours 18 minutes.
+[^proxy]: NVIDIA Corporation, [2026 Proxy Statement](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000036/nvda-20260512.htm) (form DEF 14A), filed 12 May 2026. Board leadership structure and director tenure. Tenure average is my own calculation from the "director since" dates, counting one returning director from his 2008 return.
+[^semafor]: Hoffman and Edgecliffe-Johnson, [With a weak board and no successor, Nvidia confronts a governance crisis](https://www.semafor.com/article/11/09/2026/with-a-weak-board-and-no-successor-nvidia-confronts-a-governance-crisis), Semafor, 9 November 2026.
+[^ballinger]: Ballinger and Marcel, [The use of an interim CEO during succession episodes and firm performance](https://doi.org/10.1002/smj.808), Strategic Management Journal 31(3), 2010, pages 262 to 283.
+[^larcker]: Stanford Graduate School of Business, [Many Companies Aren't Prepared to Replace Underperforming CEOs](https://www.gsb.stanford.edu/insights/many-companies-arent-prepared-replace-underperforming-ceos), 8 August 2022, summarizing Larcker, Tayan and Watts, "Firing and Hiring the CEO," Stanford Closer Look Series. The director survey is the 2010 CEO Succession Planning Survey by the Rock Center for Corporate Governance and Heidrick & Struggles.
+[^intel]: Intel Corporation, [Intel CEO Brian Krzanich Resigns, Board Appoints Bob Swan as Interim CEO](https://www.intc.com/news-events/press-releases/detail/146/intel-ceo-brian-krzanich-resigns-board-appoints-bob-swan), 21 June 2018, and [Intel's announcement naming Swan CEO](https://www.sec.gov/Archives/edgar/data/50863/000119312519023301/d702987dex991.htm), 31 January 2019.
+[^apple]: Apple Inc., [Form 8-K](https://www.sec.gov/Archives/edgar/data/320193/000114036126015711/ef20071035_8k.htm), filed 20 April 2026.
+[^bloomberg]: Bloomberg, [Nvidia Lacks Clear Successor for Superstar CEO Who Built Company](https://www.bloomberg.com/news/articles/2026-01-27/nvidia-lacks-clear-successor-for-superstar-ceo-who-built-company), 27 January 2026.
