@@ -1,0 +1,269 @@
+---
+title: "I Built a Job Finder in Clay. Here Is How to Make Your Own."
+description: "A beginner's walkthrough of a real Clay project: finding companies that are hiring interns or new grads, filtering the postings, researching each company with AI, and drafting a first message, with the prompts, costs, and mistakes included."
+pubDate: 2026-12-28
+tags: ["tech", "ai", "career"]
+draft: false
+---
+
+import Callout from '../../components/post/Callout.astro';
+import Shot from '../../components/post/Shot.astro';
+import Steps from '../../components/post/Steps.astro';
+import searchFilters from '../../assets/clay-job-finder/search-filters.jpg';
+import runCondition from '../../assets/clay-job-finder/run-condition.jpg';
+import gate from '../../assets/clay-job-finder/gate.jpg';
+
+In [my last post](/blog/clay-campus-ambassador/) I explained what Clay is. The usual examples come from sales, which
+makes it hard to picture using it if you don't work in sales. So I tried it on a problem most students have: finding
+jobs worth applying to.
+
+Clay turns out to suit this well. A sales team builds a list of companies, narrows it down, researches the ones that
+are left, and writes to someone there. A job search has the same four parts.
+
+This post walks through what I built so you can make a version for yourself. You don't need to code, and a first try
+costs about 16 of the 100 credits Clay's free plan includes each month. It took a
+fair amount of experimenting to get right, and I've included the parts that didn't work.
+
+<Callout label="Key takeaways">
+- Clay's company search can filter on open job postings, and filtering is free. Mine narrowed 49 million companies to
+  86 US companies with open 2027 internships in product, business analysis, and consulting.
+- Put a checkbox in front of every step that costs credits, so that you only pay to research jobs you would apply to.
+- AI columns are more useful when they have to return a source and are allowed to say they found nothing.
+- Read the postings yourself. My filters let through a few that weren't open to new grads at all.
+</Callout>
+
+<Steps
+	label="What we are building"
+	steps={[
+		{ title: 'Find companies that are hiring', tech: 'free to filter', text: 'Search for companies with open postings that match your titles.' },
+		{ title: 'Pull their postings', tech: 'about 1 credit per company', text: 'Turn each company into a list of jobs, one row per job.' },
+		{ title: 'Filter out bad fits', tech: 'free', text: 'A formula sorts every posting into Pass, Check, or Skip.' },
+		{ title: 'Research the ones you like', tech: '1 credit per job', text: 'Tick a box and an AI agent finds one recent fact about the company, with a source.' },
+		{ title: 'Draft a message', tech: '0.1 credits per job', text: 'Turn the research into a rough first draft that you rewrite and send yourself.' },
+	]}
+/>
+
+## Five words to know first
+
+- **Table:** a spreadsheet. Each row here is a company or a job.
+- **Enrichment:** a column that goes and gets something, like a company's size or its open jobs.
+- **Credit:** what you pay for most enrichments. The free plan has 100 data credits a month.[^pricing]
+- **Claygent:** Clay's AI research agent, which can browse the web and fill in a cell.
+- **Run condition:** a rule that decides whether a paid column runs on a given row.
+
+## Step 1: Find companies that are hiring
+
+I'll use Summer 2027 internships as the example. Click **Find leads**, choose **Companies**, and add a **Job
+openings** filter. Then add these conditions inside that same filter, so they all have to be true of one posting:
+
+- **Job title** contains any of: product management intern, product manager intern, business analyst intern, consulting
+  intern, business systems intern, and so on
+- **Job description** contains: 2027
+- **Job still open?** is true
+
+Finally, add a company location filter for the United States.
+
+<Shot
+	src={searchFilters}
+	alt="Clay's company search. The filters ask for at least one open job whose title contains product management intern or similar and whose description contains 2027, at companies headquartered in the United States. The preview shows 86 companies, including Google, Amazon and IBM."
+	caption="The finished internship search. The preview count updates as you add filters, and nothing has been charged yet."
+/>
+
+Watch the count after every filter, because that is how you catch a bad one. When I required "United States" in the
+posting's own location, I was left with 7 companies, since most postings only say something like "San Francisco, CA."
+Filtering on the company's country instead gave me 86. There is a catch there too. If you only accept
+companies headquartered in the US, you lose firms like Accenture and SAP that hire plenty of students here. To include them, switch the setting from **HQ** to any
+**office**.
+
+Click **Continue**, then **Save to new table**, and bring in only 10 companies to start. Clay also adds basic company
+details at half a credit per row, which I could not turn off, so this costs about 5 credits.
+
+## Step 2: Pull the actual postings
+
+You now have companies, but you want jobs. From here on, the results come from a second test I ran on entry-level
+roles, to see whether the same setup worked for more than internships. The steps are the same, and only the keywords
+change.
+
+1. Click **Add column**, then **Add enrichment**, and pick **Find active job openings**. It costs half a credit per
+   company.
+2. Add the titles you want, and exclude words like senior, lead, principal, and director. If you want a full-time job,
+   exclude intern as well.
+3. Turn off **Auto-run**, so nothing spends credits until you say so.
+4. Run it on one company and read the result before you run the rest.
+
+That last step saved me. My first four companies all came back empty, including Deloitte. I had entered six phrases
+under description keywords, such as "new grad" and "early career," and Clay appeared to want all six in the same
+posting. With those removed, Deloitte went from 0 matches to 122. The empty results were refunded, so the mistake cost
+almost nothing.
+
+To get one row per job, click a result, choose **Take action on list**, then **Write each item to new row in other
+table**. When Clay asks which company fields to send along, include the domain, because you'll need it later. Five of my
+12 companies had matches, and they became 32 rows. In the new table you can add columns for the title, location, and
+link. The job description is too long for its own column, but formulas and prompts can still read it.
+
+<Callout label="If you already have jobs saved">
+You can skip steps 1 and 2. Fill in [this starter CSV](/downloads/clay-job-finder-template.csv) with postings you found
+on Handshake, LinkedIn, or company sites, then import it into a new Clay table and mark each one Pass, Check, or Skip.
+</Callout>
+
+## Step 3: Filter with a free formula
+
+Formulas don't use credits,[^credits] so do as much filtering as you can here. Add a **Formula** column, name it Fit,
+and describe the rules in plain English. Clay writes the formula. I shortened mine for
+this post and added one rule after the fact, so check what it returns for you:
+
+```text
+Using the job title and job description, return the first match in this order:
+
+1. If the description says it is not an entry level, early career, or new
+   graduate role, return "Skip".
+2. If the title contains senior, lead, principal, director, or manager
+   as a whole word, return "Skip".
+3. If the description asks for a range starting at 0 or 1 years, return "Pass".
+4. If the description asks for 2 or more years, return "Skip".
+5. If the description says new grad, recent graduate, entry level, or
+   early career, return "Pass".
+6. Otherwise return "Check".
+```
+
+Rule 2 would also skip titles like associate product manager and product manager intern, so add exceptions if you want
+those. For internships, look for
+"intern" in the title and for your graduation year in the description.
+
+Compare the sample results with the real postings before you save. One of the formulas Clay wrote for me treated any
+digit from 2 to 9 as years of experience. Another returned nothing at all. When the formula finally worked, it passed 3
+of my 32 postings, and two of those were still wrong. The posting said "This is not a fresh graduate or early career
+role," and my formula had matched on the words "early career." That is why rule 1 is there.
+
+## Step 4: Put a checkbox in front of the paid steps
+
+If you only copy one idea from this post, I'd pick this one. Add a **Checkbox** column called Shortlist and a
+**Select** column called Status, with the options New, Applied, and Skipped.
+
+Next, add the research column. Click **Add column**, then **Use AI**, and set the use case to **Web research
+(Claygent)**. I chose Clay's own Helium model because it had a fixed price of 1 credit per row. This is the prompt,
+slightly shortened. Press `/` to insert a column wherever you see one named. Found On is the date I added the job, and
+you can type today's date there instead:
+
+```text
+Company: /Company   Website: /Company Domain   Today's date: /Found On
+
+Find one specific, verifiable fact about this company from the 6 months
+before today's date that a job applicant could mention in a short note:
+a product launch, partnership, acquisition, funding round, or new office.
+
+Rules:
+- Open the source page and confirm it states the fact before answering.
+- Prefer the company's own newsroom, then a major news outlet.
+- Do not use job postings, stock prices, layoffs, or opinion pieces.
+- source_quote must be a sentence copied exactly from that page.
+- If you cannot confirm a fact, return "None found". Never guess.
+```
+
+Under outputs, add four fields: `fact`, `source_url`, `source_date`, and `source_quote`. Then open **Run settings**,
+click **Add run condition**, and write: "Only run when `/Shortlist` is checked and `/Fit` equals Pass." Clay turns the
+sentence into a formula and shows you which rows would run.
+
+<Shot
+	src={runCondition}
+	alt="On the left, a preview column marks each row Will run or Will not run depending on whether Shortlist is ticked. On the right, the run condition reads: Only run when Shortlist is checked and Fit equals Pass."
+	caption="The preview shows which rows will spend credits before you save."
+/>
+
+After that, ticking a box is what triggers the research. When I ran it on 12 jobs, the two I had left unticked showed
+"Run condition not met" and cost nothing.
+
+<Shot
+	narrow
+	src={gate}
+	alt="A Clay table with Shortlist, Status and Use AI columns. Ticked rows show a response. The two unticked rows say Run condition not met."
+	caption="The two unticked rows were skipped."
+/>
+
+A typical result was a one-sentence summary of a product launch, with the date, a link to the press release, and the
+sentence it was based on. Of the 11
+facts I ended up with, 10 matched a source when they were checked. The last one described a real change, but its dates
+could not be confirmed.
+
+## Step 5: Draft a message, then rewrite it
+
+Add one more **Use AI** column, this time with the use case **Create or modify content** and an inexpensive model. Mine
+cost 0.1 credits per row. Give it the same run condition, and replace the brackets with your own details. This is a
+trimmed version of my prompt:
+
+```text
+Company: /Company   Role: /Role Title   Recent fact: /fact
+Job posting: /Description
+
+Write a short LinkedIn message about this role. Hard limit: 65 words.
+The only facts you may state about me: [your major and school],
+[one job or project], [one activity].
+
+1. Say hi and that I am interested in the role.
+2. Share the ONE fact about me that best fits a duty in the posting.
+3. Ask one question. Build it on the company fact only if it clearly
+   relates to the role.
+
+Plain and professional. No flattery. Do not invent anything about me.
+```
+
+The drafts look something like this. I made up the student and the company for this example:
+
+> Hi Dana, I'm a junior studying information systems and I'm interested in the business analyst internship. Last
+> semester I built a dashboard that tracks attendance for a campus club. I saw Northwind launched a scheduling product
+> in October. Would interns get to work on it? Thanks, Sam.
+
+The question at the end is the useful part, because it shows you looked at the company. The rest came out sounding nearly
+the same in every draft, so treat these as starting points. Nothing in this setup sends a message or submits an application, and I would keep it
+that way.
+
+## What it costs
+
+| What you run | Credits |
+| --- | --- |
+| Company search and filters | 0 |
+| 10 companies with basic details | about 5 |
+| Job openings for those 10 companies | up to 5 |
+| Fit formula, checkbox, and status | 0 |
+| Research and a draft for 5 shortlisted jobs | about 5.5 |
+| **Total for a first try** | **about 16** |
+
+My full build used 66 credits. I was on a trial that came with 1,000, so a few screens may look different on the free
+plan. Prices and menus are from December 2026, and Clay changes often.
+
+## What went wrong
+
+**Keywords matched the wrong jobs.** When I searched for campus-style titles, only about 3 of the 17 results were
+useful. Several were jobs *as* a campus recruiter.
+
+**Finding a contact was the weakest step.** I also built a column that looked for a likely recruiter at each company.
+Its output fields got scrambled, and rerunning it cost 20 credits. Some of the names also changed between runs. I'd
+leave this out of your first version. If you do add it, confirm the person on LinkedIn before you write to them.
+
+**The filter missed some dealbreakers.** One job that passed needed an active security clearance. Another looked like a
+great match for a spring graduate until it turned out to start in January. Think about what would rule a job
+out for you, such as start date, sponsorship, or location, and add those rules early.
+
+## Making it a daily habit
+
+Clay can rerun columns on a schedule, but its documentation lists that feature only for paid plans.[^scheduled] I also
+wanted postings straight from company career pages. So I experimented with a second piece: a small Python script that
+reads 344 public company job boards and saves the new matches to a file. You import the file into Clay, which can remove
+repeats, and then tick the jobs you want researched.
+
+The first results say a lot about the market. The script looked at 1,254 US postings with relevant titles, and 907 of
+them, or 72%, asked for at least two years of experience. Only 36 were clearly open to new grads.
+
+You don't need the script to get value from this. Once a week, select the job openings cells, right-click, and
+run them again. Before you do, turn on **Auto-dedupe rows** in the jobs table's settings and match on the job's ID, or the
+same postings will be added twice. Checking 10 companies this way costs up to 5 credits, and the Status column keeps
+track of what you have already applied to.
+
+<Callout label="Discussion" tone="green">
+If you built this for your own search, what would be the first rule you added to the filter? And if you hire students,
+would a message like the one above get a reply from you?
+</Callout>
+
+[^pricing]: Clay, [Pricing](https://www.clay.com/pricing), accessed December 2026.
+[^credits]: Clay University, [Credits](https://www.university.clay.com/docs/credits), accessed December 2026.
+[^scheduled]: Clay University, [Scheduled columns](https://university.clay.com/docs/scheduled-columns), accessed December 2026.
